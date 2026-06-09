@@ -1,8 +1,11 @@
 import 'dotenv/config';
-import sqlite3 from 'sqlite3';
 import pg from 'pg';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+import type sqlite3 from 'sqlite3';
+
+const require = createRequire(import.meta.url);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,8 +26,9 @@ if (isPostgres) {
   });
 } else {
   console.log('Development mode: Connecting to local SQLite database...');
+  const sqlite3 = require('sqlite3');
   const sqlite = sqlite3.verbose();
-  sqliteDb = new sqlite.Database(sqliteDbPath, (err) => {
+  sqliteDb = new sqlite.Database(sqliteDbPath, (err: any) => {
     if (err) {
       console.error('Failed to connect to the SQLite database:', err.message);
     } else {
@@ -48,7 +52,7 @@ export const query = {
     } else {
       return new Promise((resolve, reject) => {
         if (!sqliteDb) return reject(new Error('SQLite DB not initialized'));
-        sqliteDb.run(sql, params, function (err) {
+        sqliteDb.run(sql, params, function (this: any, err: any) {
           if (err) reject(err);
           else resolve({ lastID: this.lastID, changes: this.changes });
         });
@@ -64,7 +68,7 @@ export const query = {
     } else {
       return new Promise((resolve, reject) => {
         if (!sqliteDb) return reject(new Error('SQLite DB not initialized'));
-        sqliteDb.get(sql, params, (err, row) => {
+        sqliteDb.get(sql, params, (err: any, row: any) => {
           if (err) reject(err);
           else resolve(row as T);
         });
@@ -80,7 +84,7 @@ export const query = {
     } else {
       return new Promise((resolve, reject) => {
         if (!sqliteDb) return reject(new Error('SQLite DB not initialized'));
-        sqliteDb.all(sql, params, (err, rows) => {
+        sqliteDb.all(sql, params, (err: any, rows: any) => {
           if (err) reject(err);
           else resolve(rows as T[]);
         });
@@ -94,7 +98,7 @@ export const query = {
     } else {
       return new Promise((resolve, reject) => {
         if (!sqliteDb) return reject(new Error('SQLite DB not initialized'));
-        sqliteDb.exec(sql, (err) => {
+        sqliteDb.exec(sql, (err: any) => {
           if (err) reject(err);
           else resolve();
         });

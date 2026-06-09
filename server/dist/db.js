@@ -1,8 +1,9 @@
 import 'dotenv/config';
-import sqlite3 from 'sqlite3';
 import pg from 'pg';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const sqliteDbPath = path.resolve(__dirname, '../smarttax.db');
@@ -20,6 +21,7 @@ if (isPostgres) {
 }
 else {
     console.log('Development mode: Connecting to local SQLite database...');
+    const sqlite3 = require('sqlite3');
     const sqlite = sqlite3.verbose();
     sqliteDb = new sqlite.Database(sqliteDbPath, (err) => {
         if (err) {
