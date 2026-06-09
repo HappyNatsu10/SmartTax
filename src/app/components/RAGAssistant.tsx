@@ -9,6 +9,8 @@ interface Message {
   isLoading?: boolean;
 }
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 interface RAGAssistantProps {
   currentPage?: string;
   postThreshold?: boolean;
@@ -23,7 +25,7 @@ export function RAGAssistant({ currentPage, postThreshold, user }: RAGAssistantP
       content: postThreshold
         ? 'I am your Digital Economy Tax Expert in Audit Readiness Mode. I specialize in liability management and NTA 2025 compliance for medium companies. How can I help you today?'
         : 'I am your Digital Economy Tax Expert. I specialize in NTA 2025 rules for online marketplaces. How can I help you today?',
-    },
+    }
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -39,9 +41,13 @@ export function RAGAssistant({ currentPage, postThreshold, user }: RAGAssistantP
     'How do I whitelist my IP for Section 157 compliance?',
   ];
 
-  useEffect(() => {
+  const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isTyping]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -61,7 +67,7 @@ export function RAGAssistant({ currentPage, postThreshold, user }: RAGAssistantP
       if (user?.id) {
         headers['x-user-id'] = user.id;
       }
-      const response = await fetch('http://localhost:3001/api/assistant/chat', {
+      const response = await fetch(`${API_BASE_URL}/api/assistant/chat`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ message: userMessage.content })

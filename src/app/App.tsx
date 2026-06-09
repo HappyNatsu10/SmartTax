@@ -33,6 +33,8 @@ import { LiabilityPreview } from './components/LiabilityPreview';
 import { TaxProvisioning } from './components/TaxProvisioning';
 import { EnhancedTransactionTable } from './components/EnhancedTransactionTable';
 import { LandingPage } from './components/LandingPage';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 import { LoginPage } from './components/LoginPage';
 
 type Page = 'landing' | 'dashboard' | 'integrations' | 'transactions' | 'ai-assistant' | 'tax-provisioning' | 'tax-reports' | 'login';
@@ -123,7 +125,7 @@ export default function App() {
         headers['x-user-id'] = user.id;
       }
       // 1. Fetch Dashboard Status first to get the true gateway connection state
-      const statusRes = await fetch('http://localhost:3001/api/dashboard/status', { headers });
+      const statusRes = await fetch(`$${API_BASE_URL}/api/dashboard/status`, { headers });
       if (statusRes.ok) {
         const statusData = await statusRes.json();
         const isConnected = statusData.hasConnectedGateway;
@@ -135,7 +137,7 @@ export default function App() {
           setCurrentTurnover(statusData.currentTurnover);
 
           // 2. Fetch Transactions
-          const txnsRes = await fetch('http://localhost:3001/api/transactions', { headers });
+          const txnsRes = await fetch(`$${API_BASE_URL}/api/transactions`, { headers });
           if (txnsRes.ok) {
             const txnsData = await txnsRes.json();
             // Map backend SQLite snake_case response to camelCase expected by EnhancedTransactionTable
@@ -156,21 +158,21 @@ export default function App() {
           }
 
           // 3. Fetch Webhook Events
-          const eventsRes = await fetch('http://localhost:3001/api/webhook/events', { headers });
+          const eventsRes = await fetch(`$${API_BASE_URL}/api/webhook/events`, { headers });
           if (eventsRes.ok) {
             const eventsData = await eventsRes.json();
             setWebhookEvents(eventsData);
           }
 
           // 4. Fetch Saved Tax Reports
-          const reportsRes = await fetch('http://localhost:3001/api/tax/reports', { headers });
+          const reportsRes = await fetch(`$${API_BASE_URL}/api/tax/reports`, { headers });
           if (reportsRes.ok) {
             const reportsData = await reportsRes.json();
             setTaxReports(reportsData);
           }
 
           // 5. Fetch Monthly VAT Reports
-          const vatRes = await fetch('http://localhost:3001/api/tax/vat-reports', { headers });
+          const vatRes = await fetch(`$${API_BASE_URL}/api/tax/vat-reports`, { headers });
           if (vatRes.ok) {
             const vatData = await vatRes.json();
             setVatReports(vatData);
@@ -221,8 +223,8 @@ export default function App() {
     setAuthLoading(true);
 
     const url = authMode === 'login' 
-      ? 'http://localhost:3001/api/auth/login' 
-      : 'http://localhost:3001/api/auth/register';
+      ? `$${API_BASE_URL}/api/auth/login` 
+      : `$${API_BASE_URL}/api/auth/register`;
 
     const body = authMode === 'login' 
       ? { email, password } 
@@ -245,7 +247,7 @@ export default function App() {
       }
     } catch (err) {
       console.error('Auth request error:', err);
-      setAuthError('Cannot connect to authorization server. Make sure port 3001 is running.');
+      setAuthError('Cannot connect to authorization server. Make sure the authorization server is running.');
     } finally {
       setAuthLoading(false);
     }
@@ -270,7 +272,7 @@ export default function App() {
     }
 
     try {
-      const res = await fetch('http://localhost:3001/api/tax/reports', {
+      const res = await fetch(`$${API_BASE_URL}/api/tax/reports`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -309,7 +311,7 @@ export default function App() {
     }
 
     try {
-      const res = await fetch('http://localhost:3001/api/tax/vat-reports', {
+      const res = await fetch(`$${API_BASE_URL}/api/tax/vat-reports`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -474,7 +476,7 @@ export default function App() {
 
   const handleOnboardingComplete = async () => {
     try {
-      await fetch('http://localhost:3001/api/gateways/connect', {
+      await fetch(`$${API_BASE_URL}/api/gateways/connect`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
