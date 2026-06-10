@@ -87,7 +87,7 @@ router.post('/auth/register', async (req, res) => {
 // Get registered users/companies (public, so storefront dropdown can query it)
 router.get('/users', async (req, res) => {
     try {
-        const users = await query.all('SELECT id, email, company_name as companyName FROM users');
+        const users = await query.all('SELECT id, email, company_name as "companyName" FROM users');
         res.json(users);
     }
     catch (error) {
