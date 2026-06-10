@@ -245,7 +245,7 @@ router.post('/gateways/connect', async (req, res) => {
     try {
         await query.run(`
       INSERT INTO gateways (user_id, id, name, api_key, webhook_secret, status, connected_at)
-      VALUES (?, ?, ?, ?, 'connected', ?)
+      VALUES (?, ?, ?, ?, ?, 'connected', ?)
       ON CONFLICT(user_id, name) DO UPDATE SET
         api_key = excluded.api_key,
         webhook_secret = excluded.webhook_secret,
