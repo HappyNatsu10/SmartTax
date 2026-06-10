@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from './db.js';
+import { query, isPostgres } from './db.js';
 export const router = Router();
 // Helper to calculate turnover dynamically per user
 async function getTurnoverMetrics(userId = 'usr_default') {
@@ -112,7 +112,8 @@ router.get('/dashboard/status', async (req, res) => {
 router.get('/transactions', async (req, res) => {
     const userId = req.headers['x-user-id'] || 'usr_default';
     try {
-        const transactions = await query.all('SELECT * FROM transactions WHERE user_id = ? ORDER BY rowid DESC', [userId]);
+        const orderCol = isPostgres ? 'id' : 'rowid';
+        const transactions = await query.all(`SELECT * FROM transactions WHERE user_id = ? ORDER BY ${orderCol} DESC`, [userId]);
         const parsedTransactions = transactions.map(txn => ({
             ...txn,
             hasReceipt: txn.has_receipt === 1,

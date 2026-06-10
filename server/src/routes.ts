@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from './db.js';
+import { query, isPostgres } from './db.js';
 
 export const router = Router();
 
@@ -134,8 +134,9 @@ router.get('/dashboard/status', async (req, res) => {
 router.get('/transactions', async (req, res) => {
   const userId = req.headers['x-user-id'] || 'usr_default';
   try {
+    const orderCol = isPostgres ? 'id' : 'rowid';
     const transactions = await query.all(
-      'SELECT * FROM transactions WHERE user_id = ? ORDER BY rowid DESC',
+      `SELECT * FROM transactions WHERE user_id = ? ORDER BY ${orderCol} DESC`,
       [userId]
     );
     const parsedTransactions = transactions.map(txn => ({
